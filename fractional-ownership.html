@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fractional Ownership Certificate</title>
+  <style>
+    :root { --paper:#fbfcf5; --ink:#1c100b; --blue:#667a98; --rule:#dce3e8; --orange:#f36518; --green:#28a745; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:36px; background:#e9ecef; color:var(--ink); font-family:Arial, Helvetica, sans-serif; }
+    .toolbar { width:794px; margin:0 auto 16px; display:flex; gap:10px; align-items:center; color:#26364b; }
+    .toolbar select,.toolbar button,.toolbar input { border:1px solid #bdc6d0; border-radius:5px; background:white; padding:8px 12px; font:14px Arial; }
+    .toolbar button { cursor:pointer; background:#263f60; color:white; border-color:#263f60; }
+    .certificate { position:relative; width:794px; height:1123px; margin:auto; overflow:hidden; background:var(--paper); box-shadow:0 8px 35px #18233228; padding:42px 58px 70px; }
+    .certificate::before { content:""; position:absolute; inset:27px 20px 27px; border:2px solid var(--blue); pointer-events:none; }
+    .corner { position:absolute; width:30px; height:30px; background:var(--orange); z-index:2; }
+    .corner.top { top:25px; right:18px; border-radius:0 0 0 30px; }
+    .corner.bottom { bottom:25px; left:18px; border-radius:0 30px 0 0; }
+    header { height:88px; position:relative; z-index:3; display:flex; justify-content:space-between; align-items:flex-start; }
+    .brand { width:170px; height:62px; display:flex; align-items:flex-start; justify-content:center; }
+    .brand-logo { display:block; width:158px; height:auto; max-height:58px; object-fit:contain; }
+    .roof { width:92px; height:37px; margin:0 auto 1px; position:relative; }
+    .roof:before { content:""; position:absolute; width:56px; height:3px; background:var(--orange); left:5px; bottom:8px; border-radius:3px; }
+    .roof:after { content:""; position:absolute; width:62px; height:3px; background:var(--orange); right:4px; top:12px; transform:rotate(27deg); transform-origin:right; border-radius:3px; box-shadow:-34px 16px 0 -1px var(--orange); }
+    .motto { color:var(--blue); text-align:center; font-size:13px; font-weight:700; letter-spacing:1.8px; line-height:1.35; padding:13px 24px 0 0; }
+    .hero { text-align:center; }
+    .eyebrow { margin:13px 0 10px; color:var(--orange); font-weight:700; font-size:16px; letter-spacing:1.6px; text-transform:uppercase; }
+    h1 { margin:0; font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif; font-size:54px; line-height:1.05; font-weight:400; font-style:italic; letter-spacing:-2px; }
+    .intro { width:580px; margin:18px auto 0; color:var(--blue); font-size:15.5px; line-height:1.75; }
+    .name-wrap:before { content:""; display:block; width:124px; border-top:1px solid white; margin:10px auto 12px; }
+    .owner-name { font:700 32px Georgia,"Times New Roman",serif; }
+    .owner-role { margin-top:9px; color:var(--orange); font-size:15px; font-weight:700; letter-spacing:1.7px; text-transform:uppercase; }
+    .details { margin:26px 17px 0; display:grid; grid-template-columns:1fr 1.16fr 1fr; min-height:256px; }
+    .column { padding:0 28px; display:flex; flex-direction:column; gap:28px; }
+    .column:first-child { padding-left:0; }
+    .column:last-child { padding-right:0; }
+    .column + .column { border-left:1px solid var(--rule); }
+    .field { min-height:45px; }
+    .label { color:var(--blue); font-size:15px; margin-bottom:8px; }
+    .value { font:700 17px/1.25 Georgia,"Times New Roman",serif; white-space:nowrap; }
+    .status-dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--green); margin-right:10px; }
+    .disclaimer { margin:14px 18px 0; min-height:84px; border:1px solid var(--rule); color:var(--blue); text-align:center; padding:13px 38px; font-size:14.5px; line-height:1.65; display:flex; align-items:center; justify-content:center; }
+    .footer { height:154px; margin:18px 2px 0; display:grid; grid-template-columns:1fr 1fr 1fr; align-items:start; }
+    .signature-line { border-bottom:1px solid var(--blue); width:164px; height:48px; display:flex; align-items:flex-end; justify-content:center; }
+    .signature-image { display:none; max-width:155px; max-height:58px; object-fit:contain; transform:translateY(5px); }
+    .signature-fallback { color:#142e9b; font:italic 31px "Segoe Script","Brush Script MT",cursive; transform:rotate(-3deg); }
+    .signer { font:700 17px Georgia,serif; margin-top:8px; }
+    .signer-sub { color:var(--blue); font-size:14px; line-height:1.7; margin-top:8px; }
+    .seal { width:138px; height:138px; margin:0 auto; display:block; }
+    .issued { padding-left:39px; }
+    .issued .label { margin-bottom:7px; }
+    .issued .date { font:700 17px Georgia,serif; }
+    .qr { width:77px; height:77px; margin-top:13px; border:3px solid var(--orange); padding:3px; background:white; }
+    .qr svg { width:100%; height:100%; display:block; }
+    .scan { color:var(--blue); font-size:12px; margin-top:7px; }
+    .trust { position:absolute; bottom:45px; left:0; width:100%; color:var(--blue); text-align:center; font-size:12.5px; word-spacing:14px; }
+    @page { size:A4 portrait; margin:0; }
+    @media print { html,body { width:210mm; height:297mm; } body { padding:0; background:white; } .toolbar { display:none; } .certificate { width:210mm; height:297mm; box-shadow:none; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <main class="certificate">
+    <i class="corner top"></i><i class="corner bottom"></i>
+    <header>
+      <div class="brand"><img class="brand-logo" src="needhomes-logo.png" alt="NeedHomes"></div>
+      <div class="motto">BUILDING WEALTH.<br>TOGETHER.</div>
+    </header>
+    <section class="hero">
+      <div class="eyebrow" id="category"></div>
+      <h1>Certificate of Ownership</h1>
+      <p class="intro">This certifies that the underlisted individual/ organization is the registered<br>owner of the investment stated below, in accordance with the terms<br>and conditions of NeedHomes Investment Ltd</p>
+      <div class="name-wrap"><div class="owner-name" id="ownerName"></div><div class="owner-role" id="ownerRole"></div></div>
+    </section>
+    <section class="details" id="details"></section>
+    <section class="disclaimer" id="disclaimer"></section>
+    <section class="footer">
+      <div><div class="signature-line"><img id="signatureImage" class="signature-image" alt="Authorized signature"><span id="signatureFallback" class="signature-fallback">Aulyfion</span></div><div class="signer">Collins Amam</div><div class="signer-sub">MD/CEO<br>Needhomes</div></div>
+      <svg class="seal" viewBox="0 0 200 200" aria-label="NeedHomes certified seal">
+        <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ecd174"/><stop offset="1" stop-color="#a88e22"/></linearGradient></defs>
+        <path fill="url(#gold)" d="M100 3l9 15 13-12 6 18 16-8 2 18 18-3-3 18 18 2-8 16 17 7-12 14 14 11-15 10 11 14-17 7 7 17-18 2 2 18-18-3-3 18-16-8-7 17-13-12-10 15-10-15-13 12-7-17-16 8-3-18-18 3 2-18-18-2 7-17-17-7 11-14-15-10 14-11-12-14 17-7-8-16 18-2-3-18 18 3 2-18 16 8 6-18 13 12z"/>
+        <circle cx="100" cy="100" r="69" fill="none" stroke="#111" stroke-width="3"/><text x="100" y="94" text-anchor="middle" font-family="Arial" font-weight="800" font-size="45">NH</text><text x="100" y="124" text-anchor="middle" font-size="16">• ★ •</text><text x="100" y="147" text-anchor="middle" font-family="Arial" font-weight="700" font-size="13">CERTIFIED</text>
+      </svg>
+      <div class="issued"><div class="label">Date Issued</div><div class="date" id="issuedDate"></div><div class="qr" id="qr"></div><div class="scan">Scan to verify</div></div>
+    </section>
+    <div class="trust">SECURE • TRANSPARENT • TRUSTED</div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    // Edit these values or populate them from your application/API.
+    const common = { ownerName:'Taiwo Ajanaku', issuedDate:'Oct 6, 2026', investmentDate:'Oct 6, 2026', status:'Verified', signatureUrl:'MDsign.png', verificationUrl:'https://example.com/verify' };
+    const certificates = {
+      fractional:{ category:'Investment Ownership', role:'Investor Name', columns:[
+        [['Investment ID','INV-2026-00123'],['Investment Model','Fractional Ownership'],['Investment Amount','\u20A610,000,760'],['Location','Ibeju-Lekki, Lagos State']],
+        [['Quantity','2 slots'],['Slot price','\u20A610,000.76'],['Returns','2.5%'],['Return Type','Rental Yield']],
+        [['Date of investment',common.investmentDate],['Next Payout Date','Jan 6, 2026'],['Title Number','LAG/12345/2026'],['Status',common.status]]
+      ], disclaimer:'This certificate confirms your ownership in the above investment and does not constitute a guarantee of future returns. The investment is subject to the terms and conditions of the NeedHomes.' },
+      land:{ category:'Property Ownership', role:'Property Owner', columns:propertyColumns('Land Banking') },
+      save:{ category:'Property Ownership', role:'Property Owner', columns:propertyColumns('Save to own') },
+      development:{ category:'Property Ownership', role:'Property Owner', columns:propertyColumns('Co development') }
+    };
+    function propertyColumns(model){ return [
+      [['Property ID','NH-2026-00123'],['Investment Model',model],['Quantity','20'],['Location','Ibeju-Lekki, Lagos State']],
+      [['Title Document','Governor?s Consent'],['Size','600 sqm'],['Land Use','Residential']],
+      [['Date of investment',common.investmentDate],['Status',common.status],['Title Number','LAG/12345/2026']]
+    ]; }
+    const propertyDisclaimer='This certificate confirms your legal ownership in the above property, subject to the terms of the title document and applicable laws of the Federal Republic of Nigeria. Any alteration or transfer must be carried out in accordance with relevant regulations.';
+    const $=id=>document.getElementById(id);
+    function renderQr(url){ const el=$('qr'); el.innerHTML=''; if(typeof QRCode==='undefined'){ el.textContent='QR'; return; } new QRCode(el,{text:url,width:67,height:67,colorDark:'#f36518',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }
+    function fakeQr(seed){ let n=0; for(const c of seed)n=(n*31+c.charCodeAt(0))>>>0; let cells=''; const finder=(x,y)=>`<rect x="${x}" y="${y}" width="21" height="21"/><rect x="${x+4}" y="${y+4}" width="13" height="13" fill="white"/><rect x="${x+8}" y="${y+8}" width="5" height="5"/>`; for(let y=0;y<25;y++)for(let x=0;x<25;x++){n=(1664525*n+1013904223)>>>0;if((n&3)!==0)cells+=`<rect x="${x*3}" y="${y*3}" width="3" height="3"/>`;} return `<svg viewBox="0 0 75 75" fill="#f36518">${cells}${finder(0,0)}${finder(54,0)}${finder(0,54)}</svg>`; }
+    function render(key){ const c=certificates[key]; $('category').textContent=c.category; $('ownerName').textContent=common.ownerName; $('ownerRole').textContent=c.role; $('issuedDate').textContent=common.issuedDate; $('disclaimer').textContent=c.disclaimer||propertyDisclaimer; $('details').innerHTML=c.columns.map(col=>`<div class="column">${col.map(([label,value])=>`<div class="field"><div class="label">${label}</div><div class="value">${label==='Status'?'<span class="status-dot"></span>':''}${value}</div></div>`).join('')}</div>`).join(''); const id=c.columns[0][0][1], model=c.columns[0][1][1]; renderQr(c.verificationUrl || `${common.verificationUrl}?certificate=${encodeURIComponent(id)}`); document.title=`${model} Certificate ? ${common.ownerName}`;  }
+    function setSignature(src){ const img=$('signatureImage'), fallback=$('signatureFallback'); if(src){ img.src=src; img.style.display='block'; fallback.style.display='none'; }else{ img.removeAttribute('src'); img.style.display='none'; fallback.style.display='inline'; } }
+    setSignature(common.signatureUrl);
+    render('fractional');
+  </script>
+</body>
+</html>
