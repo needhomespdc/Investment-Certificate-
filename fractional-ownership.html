@@ -67,10 +67,9 @@
     <i class="corner top"></i><i class="corner bottom"></i>
     <header>
       <div class="brand"><img class="brand-logo" src="needhomes-logo.png" alt="NeedHomes"></div>
-      <div class="motto">BUILDING WEALTH.<br>TOGETHER.</div>
+      <div class="motto">BUILDING WEALTH<br>TOGETHER.</div>
     </header>
     <section class="hero">
-      <div class="eyebrow" id="category"></div>
       <h1>Certificate of Ownership</h1>
       <p class="intro">This certifies that the underlisted individual/ organization is the registered<br>owner of the investment stated below, in accordance with the terms<br>and conditions of NeedHomes Investment Ltd</p>
       <div class="name-wrap"><div class="owner-name" id="ownerName"></div><div class="owner-role" id="ownerRole"></div></div>
@@ -92,30 +91,41 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
     // Edit these values or populate them from your application/API.
-    const common = { ownerName:'Taiwo Ajanaku', issuedDate:'Oct 6, 2026', investmentDate:'Oct 6, 2026', status:'Verified', signatureUrl:'MDsign.png', verificationUrl:'https://example.com/verify' };
-    const certificates = {
-      fractional:{ category:'Investment Ownership', role:'Investor Name', columns:[
-        [['Investment ID','INV-2026-00123'],['Investment Model','Fractional Ownership'],['Investment Amount','\u20A610,000,760'],['Location','Ibeju-Lekki, Lagos State']],
-        [['Quantity','2 slots'],['Slot price','\u20A610,000.76'],['Returns','2.5%'],['Return Type','Rental Yield']],
-        [['Date of investment',common.investmentDate],['Next Payout Date','Jan 6, 2026'],['Title Number','LAG/12345/2026'],['Status',common.status]]
-      ], disclaimer:'This certificate confirms your ownership in the above investment and does not constitute a guarantee of future returns. The investment is subject to the terms and conditions of the NeedHomes.' },
-      land:{ category:'Property Ownership', role:'Property Owner', columns:propertyColumns('Land Banking') },
-      save:{ category:'Property Ownership', role:'Property Owner', columns:propertyColumns('Save to own') },
-      development:{ category:'Property Ownership', role:'Property Owner', columns:propertyColumns('Co development') }
+    const defaults = {
+      ownerName:'Taiwo Ajanaku', ownerRole:'', issuedDate:'Oct 6, 2026', investmentDate:'Oct 6, 2026', status:'Completed',
+      signatureUrl:'MDsign.png', verificationUrl:'https://needhomespdc.com/verify',
+      investmentId:'INV-2026-00123', propertyId:'NH-2026-00123', investmentModel:'', investmentAmount:'\u20A610,000,760',
+      quantity:'20', slotQuantity:'2 slots', slotPrice:'\u20A610,000.76', returns:'2.5%', returnType:'Rental Yield',
+      location:'Ibeju-Lekki, Lagos State', titleDocument:'Governor\u2019s Consent', size:'600 sqm', landUse:'Residential',
+      titleNumber:'LAG/12345/2026', nextPayoutDate:'Jan 6, 2026', category:'', disclaimer:''
     };
+    let common = { ...defaults, ...(window.NEEDHOMES_CERTIFICATE_DATA || {}) };
     function propertyColumns(model){ return [
-      [['Property ID','NH-2026-00123'],['Investment Model',model],['Quantity','20'],['Location','Ibeju-Lekki, Lagos State']],
-      [['Title Document','Governor?s Consent'],['Size','600 sqm'],['Land Use','Residential']],
-      [['Date of investment',common.investmentDate],['Status',common.status],['Title Number','LAG/12345/2026']]
+      [['Property ID',common.propertyId],['Investment Model',common.investmentModel||model],['Quantity',common.quantity],['Location',common.location]],
+      [['Title Document',common.titleDocument],['Size',common.size],['Land Use',common.landUse]],
+      [['Date of investment',common.investmentDate],['Status',common.status],['Title Number',common.titleNumber]]
     ]; }
-    const propertyDisclaimer='This certificate confirms your legal ownership in the above property, subject to the terms of the title document and applicable laws of the Federal Republic of Nigeria. Any alteration or transfer must be carried out in accordance with relevant regulations.';
+    function getCertificates(){ return {
+      fractional:{ category:common.category||'Investment Ownership', role:common.ownerRole||'Investor Name', columns:[
+        [['Investment ID',common.investmentId],['Investment Model',common.investmentModel||'Fractional Ownership'],['Investment Amount',common.investmentAmount],['Location',common.location]],
+        [['Quantity',common.slotQuantity],['Slot price',common.slotPrice],['Returns',common.returns],['Return Type',common.returnType]],
+        [['Date of investment',common.investmentDate],['Next Payout Date',common.nextPayoutDate],['Title Number',common.titleNumber],['Status',common.status]]
+      ], disclaimer:common.disclaimer||'This certificate confirms your ownership in the above investment and does not constitute a guarantee of future returns. The investment is subject to the terms and conditions of the NeedHomes.' },
+      land:{ category:common.category||'Property Ownership', role:common.ownerRole||'Property Owner', columns:propertyColumns('Land Banking') },
+      save:{ category:common.category||'Property Ownership', role:common.ownerRole||'Property Owner', columns:propertyColumns('Save to own') },
+      development:{ category:common.category||'Property Ownership', role:common.ownerRole||'Property Owner', columns:propertyColumns('Co development') }
+    }; }
+        const propertyDisclaimer='This certificate confirms your legal ownership in the above property, subject to the terms of the title document and applicable laws of the Federal Republic of Nigeria. Any alteration or transfer must be carried out in accordance with relevant regulations.';
     const $=id=>document.getElementById(id);
     function renderQr(url){ const el=$('qr'); el.innerHTML=''; if(typeof QRCode==='undefined'){ el.textContent='QR'; return; } new QRCode(el,{text:url,width:67,height:67,colorDark:'#f36518',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }
     function fakeQr(seed){ let n=0; for(const c of seed)n=(n*31+c.charCodeAt(0))>>>0; let cells=''; const finder=(x,y)=>`<rect x="${x}" y="${y}" width="21" height="21"/><rect x="${x+4}" y="${y+4}" width="13" height="13" fill="white"/><rect x="${x+8}" y="${y+8}" width="5" height="5"/>`; for(let y=0;y<25;y++)for(let x=0;x<25;x++){n=(1664525*n+1013904223)>>>0;if((n&3)!==0)cells+=`<rect x="${x*3}" y="${y*3}" width="3" height="3"/>`;} return `<svg viewBox="0 0 75 75" fill="#f36518">${cells}${finder(0,0)}${finder(54,0)}${finder(0,54)}</svg>`; }
-    function render(key){ const c=certificates[key]; $('category').textContent=c.category; $('ownerName').textContent=common.ownerName; $('ownerRole').textContent=c.role; $('issuedDate').textContent=common.issuedDate; $('disclaimer').textContent=c.disclaimer||propertyDisclaimer; $('details').innerHTML=c.columns.map(col=>`<div class="column">${col.map(([label,value])=>`<div class="field"><div class="label">${label}</div><div class="value">${label==='Status'?'<span class="status-dot"></span>':''}${value}</div></div>`).join('')}</div>`).join(''); const id=c.columns[0][0][1], model=c.columns[0][1][1]; renderQr(c.verificationUrl || `${common.verificationUrl}?certificate=${encodeURIComponent(id)}`); document.title=`${model} Certificate ? ${common.ownerName}`;  }
+    function escapeHtml(value){ return String(value ?? '').replace(/[&<>"']/g,ch=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch])); }
+    const allowedStatuses=['Resold','Completed','Bought back','Exit'];
+    function render(key){ if(!allowedStatuses.includes(common.status)) common.status='Completed'; const c=getCertificates()[key]; $('ownerName').textContent=common.ownerName; $('ownerRole').textContent=c.role; $('issuedDate').textContent=common.issuedDate; $('disclaimer').textContent=c.disclaimer||propertyDisclaimer; $('details').innerHTML=c.columns.map(col=>`<div class="column">${col.map(([label,value])=>`<div class="field"><div class="label">${label}</div><div class="value">${label==='Status'?'<span class="status-dot"></span>':''}${escapeHtml(value)}</div></div>`).join('')}</div>`).join(''); const id=c.columns[0][0][1], model=c.columns[0][1][1]; renderQr(c.verificationUrl || `${common.verificationUrl}?certificate=${encodeURIComponent(id)}`); document.title=`${model} Certificate ? ${common.ownerName}`;  }
     function setSignature(src){ const img=$('signatureImage'), fallback=$('signatureFallback'); if(src){ img.src=src; img.style.display='block'; fallback.style.display='none'; }else{ img.removeAttribute('src'); img.style.display='none'; fallback.style.display='inline'; } }
-    setSignature(common.signatureUrl);
-    render('fractional');
+    const certificateType='fractional';
+    window.renderCertificate=function(data={}){ common={...common,...data}; setSignature(common.signatureUrl); render(certificateType); };
+    window.renderCertificate();
   </script>
 </body>
 </html>
